@@ -1,5 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow">
+<!DOCTYPE html><html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Validate integration payloads · Bob × Maximo</title>
 <link rel="icon" href="assets/bob/bob-head.png">
@@ -26,8 +25,8 @@
 <section id="the-problem"><div class="sec-eyebrow"><span>TRACK F</span><span class="sep">·</span><span>Part 01</span></div><h2>The problem</h2>
 <p>Your team wants to test an inbound integration without waiting on the boundary system team. Bob can write a payload in seconds. The harder question is how you know it's valid, and who said so.</p>
 <p>There are two ways to check one here, and they don't always agree. One is a script with rules somebody wrote by hand from what they knew about Maximo. The other is the object structure the endpoint itself declares. We want you to run both on the same files and see where they part ways.</p>
-<div class="compare"><div class="cmp-c"><div class="cmp-h">Hand-written rules</div><p><code>validate.py --payload payloads</code>. Fast, repeatable, and the same answer every run. The element names, child record and allowed values in it were written from standard-product knowledge.</p>
-<p>Costs you: it can only be as right as the person who wrote it.</p></div><div class="cmp-c"><div class="cmp-h">The object structure</div><p><code>validate.py --payload payloads --structure mif/object-structures/MXWODETAIL.json</code>. The 604 properties the endpoint declares, pulled from this instance with <code>apischema</code>.</p>
+<div class="compare"><div class="cmp-c"><div class="cmp-h">Hand-written rules</div><p><code>validate.py</code>, run from the <code>track-f</code> folder, which checks <code>payloads/</code>. Fast, repeatable, and the same answer every run. The element names, child record and allowed values in it were written from standard-product knowledge.</p>
+<p>Costs you: it can only be as right as the person who wrote it.</p></div><div class="cmp-c"><div class="cmp-h">The object structure</div><p><code>validate.py --structure mif/object-structures/MXWODETAIL.json</code>. The 604 properties the endpoint declares, pulled from this instance with <code>apischema</code>.</p>
 <p>Costs you: it checks names and lengths only. It holds no domain values and no business rules, so a pass is still not acceptance.</p></div></div>
 <p>Neither one is Maximo accepting a payload. Only posting one and reading the response is that, and we don't post a payload today.</p>
 </section><section id="what-s-on-your-desk"><div class="sec-eyebrow"><span>TRACK F</span><span class="sep">·</span><span>Part 02</span></div><h2>What&#x27;s on your desk</h2>
@@ -86,6 +85,7 @@
 </code></pre></div></div></details>
 <div class="blk expect"><div class="ct">What a good run looks like</div><ul>
 <li>Every verdict names its checker: the hand-written rules, or the schema.</li>
+<li>The structure run flags <code>LABTRANS</code> in every payload. The schema declares no <code>labtrans</code> property, and the only labour child it lists is <code>wplabor</code>, which is planned labour. Whether the fixture or the guess behind it is wrong is the finding, and the schema is the authority.</li>
 <li>The two runs disagree. Some files pass on the hand-written rules, and with the structure added none of them do. Bob should find out why rather than shrug, and when the checkers differ, the structure is the authority.</li>
 <li>Bob maps XML element names to JSON property names and says plainly that the mapping is its own inference.</li>
 <li>Nothing about domains is invented. The schema has no domain values, so a legal list is either from <code>validate.py</code>, marked as hand-written, or "unknown".</li>
